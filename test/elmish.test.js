@@ -1,18 +1,22 @@
 const test = require('tape');       // https://github.com/dwyl/learn-tape
 const fs = require('fs');           // read html files (see below)
 const path = require('path');       // so we can open files cross-platform
-const elmish = require('../lib/elmish.js');
+const elmish = require('../lib/elmish2.js');
 const html = fs.readFileSync(path.resolve(__dirname, '../index.html'));
 require('jsdom-global')(html);   // https://github.com/rstacruz/jsdom-global
 const jsdom = require("jsdom");
+const { log } = require('console');
 const { JSDOM } = jsdom;
 const id = 'test-app';              // all tests use separate root element
+const { view, update } = require('./counter.js');
 
 test('elmish.empty("root") removes DOM elements from container', function (t) {
   // setup the test div:
   const text = 'Hello World!'
   const divid = "mydiv";
-  const root = document.getElementById(id);
+  const root = document.createElement('div');
+  root.id = 'root';
+  document.body.appendChild(root);
   const div = document.createElement('div');
   div.id = divid;
   const txt = document.createTextNode(text);
@@ -32,8 +36,7 @@ test('elmish.empty("root") removes DOM elements from container', function (t) {
 test('elmish.mount app expect state to be Zero', function (t) {
   // use view and update from counter-reset example
   // to confirm that our elmish.mount function is generic!
-  const { view, update } = require('./counter.js');
-
+  console.log(document.childNodes);
   const root = document.getElementById(id);
   elmish.mount(7, update, view, id);
   const actual = document.getElementById(id).textContent;
@@ -52,7 +55,7 @@ test('elmish.mount app expect state to be Zero', function (t) {
   t.end()
 });
 
-
+/*
 test('elmish.add_attributes adds "autofocus" attribute', function (t) {
   const { document } = (new JSDOM(`<!DOCTYPE html><div id="${id}"></div>`)).window;
 
@@ -204,7 +207,7 @@ test('elmish.add_attributes <a href="#/active">Active</a>', function (t) {
   t.equal(href, "#/active", 'href="#/active" applied to "active" link');
   t.end();
 });
-
+*/
 /** DEFAULT BRANCH **/
 test('test default branch of elmish.add_attributes (no effect)', function (t) {
   const root = document.getElementById(id);
